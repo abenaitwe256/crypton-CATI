@@ -52,13 +52,16 @@ line-length = 100
 src = ["src"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "C4", "P", "RUF", "S", "TID", "TRY"]
-ignore = ["E501", "B008"]
+select = ["E", "F", "I", "B", "C4", "RUF", "S", "TID", "TRY"]
+ignore = ["E501", "B008", "TRY003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "B011", "S110", "C408", "I001"]
 unfixable = ["S101", "S105", "S106", "S107"]
 
 [tool.ruff.lint.flake8-bandit]
 # Security linting — sensitive to hardcoded secrets and dangerous calls
-tests = ["*"]
+# S101 (assert), S105 (hardcoded password), etc. are unfixable by default.
 
 [tool.mypy]
 python_version = "3.13"

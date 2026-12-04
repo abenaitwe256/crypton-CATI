@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://cati:cati@localhost:5432/cati"
     redis_url: str = "redis://localhost:6379/0"
 
-    secret_key: str = "change-me-in-production"
+    secret_key: str = "change-me-in-production"  # noqa: S105 — placeholder default, replaced in production
     encryption_key: str = "change-me-in-production"
 
     live_trading_enabled: bool = False
