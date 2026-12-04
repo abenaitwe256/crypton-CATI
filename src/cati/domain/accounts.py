@@ -10,6 +10,8 @@ from datetime import datetime, timezone
 from enum import Enum
 from uuid import UUID, uuid4
 
+from .profit_policy import ProfitHandling, ProfitPolicy
+
 
 class AccountStatus(str, Enum):
     ACTIVE = "active"
@@ -60,6 +62,10 @@ class Account:
     customer_id: str
     id: UUID = field(default_factory=uuid4)
     status: AccountStatus = AccountStatus.ACTIVE
+    autonomy_mode: str = "ai_market_observer"
+    profit_policy: ProfitPolicy = field(
+        default_factory=lambda: ProfitPolicy(handling=ProfitHandling.REINVEST)
+    )
     balances: dict[str, Balance] = field(default_factory=dict)
     created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
