@@ -32,5 +32,7 @@ class Settings(BaseSettings):
     email_smtp_host: str = ""
     email_smtp_port: int = 587
 
+    persistence_backend: str = "inmemory"
+
 
 settings = Settings()

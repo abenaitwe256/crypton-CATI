@@ -5,9 +5,17 @@ from .inmemory import (
     InMemoryAuditRepository,
     InMemoryOrderRepository,
 )
+from .postgres import (
+    PostgresAccountRepository,
+    PostgresAuditRepository,
+    PostgresOrderRepository,
+)
 
 __all__ = [
     "InMemoryAccountRepository",
     "InMemoryAuditRepository",
     "InMemoryOrderRepository",
+    "PostgresAccountRepository",
+    "PostgresAuditRepository",
+    "PostgresOrderRepository",
 ]

@@ -1,7 +1,11 @@
 """Dependency injection for API routes.
 
 Wires repositories, broker, market data, and audit logger into route
-handlers. In production these are swapped for PostgreSQL and live broker
+handlers. When settings.persistence_backend == "postgres", PostgreSQL
+adapters (Stage 4) are used; otherwise in-memory adapters are used for
+simulation/paper trading (Stage 2 default).
+
+In production these are swapped for PostgreSQL and live broker
 adapters (Stages 4 and 7).
 """
 
@@ -20,8 +24,14 @@ from cati.adapters.persistence.inmemory import (
     InMemoryAuditRepository,
     InMemoryOrderRepository,
 )
+from cati.adapters.persistence.postgres import (
+    PostgresAccountRepository,
+    PostgresAuditRepository,
+    PostgresOrderRepository,
+)
 from cati.api.audit import AuditLogger
 from cati.api.auth import decode_access_token
+from cati.config import settings
 
 _NOTIFIER = LogNotifier()
 
@@ -30,18 +40,38 @@ _ORDERS = InMemoryOrderRepository()
 _AUDIT = InMemoryAuditRepository()
 _MARKET = SimulatedMarketData({}, lambda: datetime.now(timezone.utc))
 _BROKER = PaperBroker(_MARKET)
-_AUDIT_LOGGER = AuditLogger(_AUDIT)
+
+# PostgreSQL singletons (created lazily when backend == "postgres").
+_POSTGRES_ACCOUNTS: PostgresAccountRepository | None = None
+_POSTGRES_ORDERS: PostgresOrderRepository | None = None
+_POSTGRES_AUDIT: PostgresAuditRepository | None = None
+
+
+def _postgres_repos():
+    """Lazily create PostgreSQL repository singletons."""
+    global _POSTGRES_ACCOUNTS, _POSTGRES_ORDERS, _POSTGRES_AUDIT
+    if _POSTGRES_ACCOUNTS is None:
+        _POSTGRES_ACCOUNTS = PostgresAccountRepository()
+        _POSTGRES_ORDERS = PostgresOrderRepository()
+        _POSTGRES_AUDIT = PostgresAuditRepository()
+    return _POSTGRES_ACCOUNTS, _POSTGRES_ORDERS, _POSTGRES_AUDIT
 
 
 def get_account_repo():
+    if settings.persistence_backend == "postgres":
+        return _postgres_repos()[0]
     return _ACCOUNTS
 
 
 def get_order_repo():
+    if settings.persistence_backend == "postgres":
+        return _postgres_repos()[1]
     return _ORDERS
 
 
 def get_audit_repo():
+    if settings.persistence_backend == "postgres":
+        return _postgres_repos()[2]
     return _AUDIT
 
 
@@ -58,7 +88,7 @@ def get_notifier():
 
 
 def get_audit_logger():
-    return _AUDIT_LOGGER
+    return AuditLogger(get_audit_repo())
 
 
 def get_current_customer_id(authorization: Optional[str] = Header(None)) -> str:
