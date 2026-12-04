@@ -1,0 +1,80 @@
+[project]
+name = "cati"
+version = "0.1.0"
+description = "CRYPTON AI Trading Intelligence (CATI) — simulation/paper trading backend"
+readme = "README.md"
+requires-python = ">=3.13"
+license = { text = "Apache-2.0" }
+authors = [
+    { name = "CRYPTON CATI Project" },
+]
+
+dependencies = [
+    "fastapi>=0.115,<0.120",
+    "uvicorn[standard]>=0.32,<0.33",
+    "pydantic>=2.10,<3",
+    "pydantic-settings>=2.4,<3",
+    "sqlalchemy>=2.0.36,<3",
+    "alembic>=1.13,<2",
+    "psycopg[binary,pool]>=3.2,<4",
+    "redis>=5.0,<6",
+    "python-jose[cryptography]>=3.3,<4",
+    "passlib[bcrypt]>=1.7,<2",
+    "python-dotenv>=1.0,<2",
+    "structlog>=24.4,<25",
+    "tenacity>=8.5,<9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3,<9",
+    "pytest-asyncio>=0.25,<1",
+    "hypothesis>=6.120,<7",
+    "ruff>=0.9,<1",
+    "mypy>=1.13,<2",
+    "pre-commit>=3.8,<4",
+]
+
+docs = [
+    "mkdocs>=1.6,<2",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cati"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "C4", "P", "RUF", "S", "TID", "TRY"]
+ignore = ["E501", "B008"]
+unfixable = ["S101", "S105", "S106", "S107"]
+
+[tool.ruff.lint.flake8-bandit]
+# Security linting — sensitive to hardcoded secrets and dangerous calls
+tests = ["*"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_return_any = true
+warn_unused_ignores = true
+disallow_any_generics = true
+check_untyped_defs = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = [
+    "unit: pure domain / unit tests",
+    "property: hypothesis property-based tests",
+    "integration: adapter / DB integration tests",
+    "contract: exchange adapter contract tests",
+    "e2e: end-to-end smoke tests",
+]
