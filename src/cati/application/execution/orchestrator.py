@@ -354,9 +354,10 @@ class ExecutionOrchestrator:
         details: dict,
         outcome: str,
     ) -> None:
-        self._audit_repo.append(
-            customer_id=customer_id,
-            action=action,
-            details=details,
-            outcome=outcome,
-        )
+        if self._audit_repo is not None:
+            self._audit_repo.append(
+                customer_id=customer_id,
+                action=action,
+                details=details,
+                outcome=outcome,
+            )

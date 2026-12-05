@@ -83,12 +83,13 @@ class NotificationService:
         )
         self._notifications.setdefault(customer_id, []).append(notification)
 
-        # Deliver through notifier.
-        self._notifier.notify(
-            customer_id=customer_id,
-            message=f"[{severity.value.upper()}] {title}: {message}",
-            severity=severity.value,
-        )
+        # Deliver through notifier (if configured).
+        if self._notifier is not None:
+            self._notifier.notify(
+                customer_id=customer_id,
+                message=f"[{severity.value.upper()}] {title}: {message}",
+                severity=severity.value,
+            )
 
         return notification
 

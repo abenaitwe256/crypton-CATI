@@ -277,17 +277,18 @@ class SupervisionWorker:
             self._consecutive_failures,
             self.customer_id,
         )
-        self._audit_repo.append(
-            customer_id=self.customer_id,
-            action="supervision_outage",
-            details={
-                "consecutive_failures": self._consecutive_failures,
-                "detected_at": (
-                    self._outage_detected_at.isoformat() if self._outage_detected_at else None
-                ),
-            },
-            outcome="failure",
-        )
+        if self._audit_repo is not None:
+            self._audit_repo.append(
+                customer_id=self.customer_id,
+                action="supervision_outage",
+                details={
+                    "consecutive_failures": self._consecutive_failures,
+                    "detected_at": (
+                        self._outage_detected_at.isoformat() if self._outage_detected_at else None
+                    ),
+                },
+                outcome="failure",
+            )
         # Stop opening new orders until recovery. Existing protective orders
         # remain in place via the broker/exchange.
         self._running = False
@@ -315,12 +316,13 @@ class SupervisionWorker:
                 "Supervision worker recovered; position supervision resumed.",
                 severity="info",
             )
-            self._audit_repo.append(
-                customer_id=self.customer_id,
-                action="supervision_recovery",
-                details={"recovered_at": datetime.now(timezone.utc).isoformat()},
-                outcome="success",
-            )
+            if self._audit_repo is not None:
+                self._audit_repo.append(
+                    customer_id=self.customer_id,
+                    action="supervision_recovery",
+                    details={"recovered_at": datetime.now(timezone.utc).isoformat()},
+                    outcome="success",
+                )
             recovered = True
         except Exception as exc:
             logger.warning("Recovery failed: %s", exc)
