@@ -104,6 +104,8 @@ class Signal:
     def is_fresh(self, max_age_seconds: int = 60) -> bool:
         if self.expires_at is not None and datetime.now(timezone.utc) > self.expires_at:
             return False
+        if self.data_freshness_seconds is None:
+            return False  # fail-closed: unknown freshness
         return self.data_freshness_seconds <= max_age_seconds
 
     def __repr__(self) -> str:
